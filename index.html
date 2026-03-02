@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gamified Quiz - Learning and Development</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .quiz-box {
+            background: white;
+            width: 700px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-weight: bold;
+            color: #e53935;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: #f1f1f1;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        .options button:hover {
+            background: #d1c4e9;
+            transform: scale(1.03);
+        }
+
+        .correct { background-color: #a5d6a7 !important; }
+        .wrong { background-color: #ef9a9a !important; }
+
+        .progress {
+            height: 10px;
+            background: #ddd;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            width: 0%;
+            background: #43a047;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .btn-next {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #5e35b1;
+            color: white;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-next:hover {
+            background: #4527a0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-box">
+    <h2>🎮 Learning & Development Gamified Quiz</h2>
+    <div class="timer">Time Left: <span id="time">120</span>s</div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div id="questionContainer"></div>
+    <div class="options" id="optionsContainer"></div>
+    <button class="btn-next" onclick="nextQuestion()">Next Question ➡</button>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const quiz = [
+    {q: "1. What is the main objective of Learning and Development?", 
+     options: ["Increase workload", "Enhance employee skills", "Reduce HR cost", "Avoid training"], answer: 1},
+    {q: "2. Training Needs Analysis identifies:", 
+     options: ["Skill gaps", "Salary structure", "Marketing plans", "Legal risks"], answer: 0},
+    {q: "3. Kirkpatrick’s Level 1 measures:", 
+     options: ["Reaction", "Budget", "Brand value", "Promotion"], answer: 0},
+    {q: "4. On-the-job training means:", 
+     options: ["Learning during work tasks", "Only classroom", "Online only", "Self-study only"], answer: 0},
+    {q: "5. ROI in training stands for:", 
+     options: ["Return on Investment", "Rate of Interest", "Result on Index", "Resource Output"], answer: 0},
+    {q: "6. Blended learning combines:", 
+     options: ["Online & classroom", "Only offline", "Only online", "No interaction"], answer: 0},
+    {q: "7. Competency mapping focuses on:", 
+     options: ["Required skills", "Penalties", "Budget cuts", "Marketing skills"], answer: 0},
+    {q: "8. Leadership development prepares:", 
+     options: ["Future leaders", "Vendors", "Temporary staff", "Customers"], answer: 0},
+    {q: "9. Continuous learning culture promotes:", 
+     options: ["Innovation & growth", "Skill stagnation", "Resistance", "Decline"], answer: 0},
+    {q: "10. E-learning platforms provide:", 
+     options: ["Flexible access", "Limited learning", "High absenteeism", "No tracking"], answer: 0}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 120;
+let timer;
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            showResult();
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    const q = quiz[currentQuestion];
+    document.getElementById("questionContainer").innerHTML = "<div class='question'>" + q.q + "</div>";
+    const optionsDiv = document.getElementById("optionsContainer");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById("progressBar").style.width = ((currentQuestion)/quiz.length)*100 + "%";
+}
+
+function checkAnswer(selected, button) {
+    const correct = quiz[currentQuestion].answer;
+    const buttons = document.querySelectorAll(".options button");
+
+    buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correct) btn.classList.add("correct");
+        if (idx === selected && idx !== correct) btn.classList.add("wrong");
+    });
+
+    if (selected === correct) score++;
+
+    document.querySelector(".btn-next").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    document.querySelector(".btn-next").style.display = "none";
+    if (currentQuestion < quiz.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    clearInterval(timer);
+    document.getElementById("questionContainer").innerHTML = "";
+    document.getElementById("optionsContainer").innerHTML = "";
+    document.querySelector(".btn-next").style.display = "none";
+    document.getElementById("progressBar").style.width = "100%";
+    
+    let message = "";
+    if (score >= 8) message = "🏆 Excellent! L&D Champion!";
+    else if (score >= 5) message = "👏 Good job! Keep improving!";
+    else message = "📘 Keep learning and try again!";
+
+    document.getElementById("result").innerHTML = 
+        "Your Score: " + score + " / 10<br><br>" + message;
+}
+
+loadQuestion();
+startTimer();
+</script>
+
+</body>
+</html>
